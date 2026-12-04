@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bell,
   CheckCircle2,
+  LogOut,
   Moon,
   RotateCcw,
   ShoppingCart,
@@ -56,7 +57,13 @@ function readWarehouseBackup(): { warehouse: WarehouseState; savedAt: string } |
   return null;
 }
 
-export default function App() {
+interface AppProps {
+  authEmail: string;
+  authRole: string;
+  onSignOut: () => Promise<void>;
+}
+
+export default function App({ authEmail, authRole, onSignOut }: AppProps) {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem('msgc_theme') === 'dark';
@@ -68,8 +75,8 @@ export default function App() {
   const [loadingInitialState, setLoadingInitialState] = useState<boolean>(true);
   const token = 'open-workspace';
   const user: AuthUser = useMemo(
-    () => ({ userId: 'Gudang Central', role: 'Operator Gudang' }),
-    []
+    () => ({ userId: authEmail, role: authRole }),
+    [authEmail, authRole]
   );
 
   const [warehouse, setWarehouse] = useState<WarehouseState>({
@@ -763,6 +770,16 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              aria-label="Keluar dari akun"
+              title="Keluar"
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
 

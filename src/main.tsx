@@ -1,6 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import {AppErrorBoundary} from './components/AppErrorBoundary.tsx';
+import {AuthGate} from './components/AuthGate.tsx';
+import {getUserRoleLabel} from './lib/supabase.ts';
 import './index.css';
 
 // Polyfills for older Android System WebViews used in WebsiteToApp APKs
@@ -45,6 +47,14 @@ if (typeof crypto !== 'undefined' && typeof crypto.randomUUID !== 'function') {
 
 createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>
-    <App />
+    <AuthGate>
+      {({ user, signOut }) => (
+        <App
+          authEmail={user.email ?? 'pengguna'}
+          authRole={getUserRoleLabel(user)}
+          onSignOut={signOut}
+        />
+      )}
+    </AuthGate>
   </AppErrorBoundary>
 );
