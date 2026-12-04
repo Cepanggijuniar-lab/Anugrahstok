@@ -7,6 +7,7 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: './',
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_SUPABASE_'],
     build: {
       target: ['es2019', 'chrome80', 'safari13'],
       chunkSizeWarningLimit: 3000,

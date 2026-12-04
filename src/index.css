@@ -17,6 +17,17 @@
     font-family: var(--font-display);
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-slate-400);
+    opacity: 1;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: var(--color-slate-500);
+  }
+
   .font-mono-num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
