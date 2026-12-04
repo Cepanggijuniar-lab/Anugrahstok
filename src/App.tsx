@@ -96,6 +96,30 @@ export default function App() {
   const [showAlertsPanel, setShowAlertsPanel] = useState(false);
   const [showOnlinePopover, setShowOnlinePopover] = useState(false);
 
+  const headerControlsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showAlertsPanel && !showOnlinePopover) return;
+    function closePanels() {
+      setShowAlertsPanel(false);
+      setShowOnlinePopover(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') closePanels();
+    }
+    function onPointerDown(e: PointerEvent) {
+      if (headerControlsRef.current && !headerControlsRef.current.contains(e.target as Node)) {
+        closePanels();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [showAlertsPanel, showOnlinePopover]);
+
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
   const wsFailCountRef = useRef<number>(0);
@@ -571,7 +595,7 @@ export default function App() {
           </div>
 
           {/* Real-Time Online Presence & Controls */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div ref={headerControlsRef} className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="hidden xl:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>
@@ -585,7 +609,11 @@ export default function App() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setShowOnlinePopover((v) => !v)}
+                onClick={() => {
+                  setShowAlertsPanel(false);
+                  setShowOnlinePopover((v) => !v);
+                }}
+                aria-expanded={showOnlinePopover}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
@@ -597,7 +625,7 @@ export default function App() {
               </button>
 
               {showOnlinePopover && (
-                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-3.5 z-50 space-y-2.5">
+                <div className="fixed left-2 right-2 top-16 sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-3.5 z-50 space-y-2.5">
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
                       Pengguna Aktif Real-Time ({onlineUsers.length})
@@ -605,6 +633,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowOnlinePopover(false)}
+                      aria-label="Tutup daftar pengguna aktif"
                       className="text-slate-400 hover:text-slate-600"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -633,8 +662,12 @@ export default function App() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setShowAlertsPanel((v) => !v)}
+                onClick={() => {
+                  setShowOnlinePopover(false);
+                  setShowAlertsPanel((v) => !v);
+                }}
                 aria-label="Notifikasi Stok Menipis & Mendesak"
+                aria-expanded={showAlertsPanel}
                 className={`relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   liveUrgentAlerts.length > 0
                     ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
@@ -648,7 +681,7 @@ export default function App() {
               </button>
 
               {showAlertsPanel && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-4 z-50 space-y-3">
+                <div className="fixed left-2 right-2 top-16 sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-4 z-50 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-amber-600" />
@@ -657,6 +690,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowAlertsPanel(false)}
+                      aria-label="Tutup notifikasi stok"
                       className="text-slate-400 hover:text-slate-600"
                     >
                       <X className="w-4 h-4" />
